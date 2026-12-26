@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RG Jewlers — Reading, Berkshire</title>
+
+  <!-- Google Fonts (Cinzel added for titles) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Link to your separate CSS file -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Announcement Bar -->
+  <div class="announcement-bar">
+    Based in RG2, Reading, Berkshire · Complimentary UK Delivery on Every Order
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="logo">RG <span>Jewlers</span></a>
+
+      <nav class="main-nav">
+        <a href="#collection">Collection</a>
+        <button onclick="openSizeGuide()">Size Guide</button>
+        <a href="#about">Our Craft</a>
+      </nav>
+
+      <button class="bag-btn" onclick="toggleCart(true)">
+        <span>Bag</span>
+        <span id="cart-count" class="bag-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">RG2 · Reading, Berkshire</p>
+        <h1 class="hero-title">
+          Quiet elegance, <br /><em>forged</em> to stay.
+        </h1>
+        <p class="hero-text">
+          Minimalist signets, stacking bands, and solitaire rings designed for everyday wear. Hypoallergenic, water-resistant, and crafted in small batches right here in Reading.
+        </p>
+        <div class="hero-actions">
+          <a href="#collection" class="btn btn-primary">Shop Collection</a>
+          <button onclick="openSizeGuide()" class="btn btn-outline">UK Size Guide</button>
+        </div>
+      </div>
+
+      <!-- Bespoke SVG Ring Illustration -->
+      <div class="hero-art">
+        <div class="hero-circle">
+          <svg viewBox="0 0 320 320" width="80%" height="80%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="160" cy="160" r="118" stroke="#D96B43" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="4 6" />
+            <ellipse cx="182" cy="172" rx="74" ry="52" stroke="#2C4C5B" stroke-width="14" transform="rotate(-18 182 172)" />
+            <ellipse cx="145" cy="165" rx="80" ry="56" stroke="#D96B43" stroke-width="15" transform="rotate(14 145 165)" />
+            <g transform="translate(155, 86)">
+              <polygon points="0,-24 18,-6 11,16 -11,16 -18,-6" fill="#F4F1EA" stroke="#2C4C5B" stroke-width="2" />
+              <polygon points="0,-24 7,-6 0,16 -7,-6" fill="#FFFFFF" opacity="0.7" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collection Section -->
+  <section id="collection" class="collection">
+    <div class="container">
+      <div class="collection-header">
+        <div>
+          <p class="eyebrow">Curated Pieces</p>
+          <h2 class="section-title">The Ring Collection</h2>
+        </div>
+
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="All" onclick="setFilter('All')">All</button>
+          <button class="filter-btn" data-filter="Gold" onclick="setFilter('Gold')">Gold</button>
+          <button class="filter-btn" data-filter="Silver" onclick="setFilter('Silver')">Silver</button>
+          <button class="filter-btn" data-filter="Signet" onclick="setFilter('Signet')">Signets</button>
+          <button class="filter-btn" data-filter="Gemstone" onclick="setFilter('Gemstone')">Gemstones</button>
+        </div>
+      </div>
+
+      <!-- Rings are added here by JavaScript -->
+      <div id="product-grid" class="product-grid"></div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="about-section">
+    <div class="container about-grid">
+      <div>
+        <h3>Local to RG2</h3>
+        <p>Packed and prepared with care in Reading, Berkshire, ready for local or UK-wide delivery.</p>
+      </div>
+      <div>
+        <h3>Water-Resistant</h3>
+        <p>Anti-tarnish finish designed to handle daily handwashing without losing its lustre.</p>
+      </div>
+      <div>
+        <h3>UK Sizing</h3>
+        <p>Standard UK ring sizes (J to R) with an easy measure-at-home guide.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="logo">RG <span>Jewlers</span></span>
+      <p>&copy; <span id="year"></span> RG Jewlers · Reading, Berkshire (RG2).</p>
+    </div>
+  </footer>
+
+  <!-- Shopping Bag Drawer -->
+  <div id="cart-backdrop" class="backdrop" onclick="toggleCart(false)"></div>
+  <aside id="cart-drawer" class="cart-drawer">
+    <div class="drawer-header">
+      <h3 class="serif" style="font-size: 26px;">Your Bag</h3>
+      <button onclick="toggleCart(false)" style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;">Close</button>
+    </div>
+    <div id="cart-items" class="drawer-items"></div>
+    <div class="drawer-footer">
+      <div class="subtotal-row">
+        <span style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted-text);">Subtotal</span>
+        <span id="cart-subtotal" class="serif" style="font-size: 24px;">£0.00</span>
+      </div>
+      <button id="checkout-btn" class="btn btn-primary" style="width: 100%;" onclick="openCheckoutModal()" disabled>
+        Copy Order Summary
+      </button>
+    </div>
+  </aside>
+
+  <!-- Checkout Summary Modal -->
+  <div id="checkout-modal" class="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow" style="margin-bottom: 4px;">Order Request</p>
+          <h3 class="serif" style="font-size: 30px;">Order Summary</h3>
+        </div>
+        <button onclick="closeCheckoutModal()" style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;">Close</button>
+      </div>
+      <textarea id="order-summary-text" readonly rows="7" style="width: 100%; padding: 12px; font-family: monospace; font-size: 12px; margin-bottom: 14px; border: 1px solid var(--border-color); background: var(--surface-sand);"></textarea>
+      <button id="copy-btn" class="btn btn-primary" style="width: 100%;" onclick="copyOrderSummary()">Copy to Clipboard</button>
+    </div>
+  </div>
+
+  <!-- UK Size Guide Modal -->
+  <div id="size-guide-modal" class="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow" style="margin-bottom: 4px;">Fit Guide</p>
+          <h3 class="serif" style="font-size: 30px;">UK Ring Sizes</h3>
+        </div>
+        <button onclick="closeSizeGuide()" style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;">Close</button>
+      </div>
+      <p style="font-size: 13px; color: var(--muted-text);">
+        Measure the inside diameter of a ring you already own (in mm), or wrap a strip of paper around your finger.
+      </p>
+      <table class="size-table">
+        <thead>
+          <tr><th>UK Size</th><th>Inside Diameter</th><th>Circumference</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>J</td><td>15.4 mm</td><td>48.7 mm</td></tr>
+          <tr><td>L</td><td>16.3 mm</td><td>51.2 mm</td></tr>
+          <tr><td>N</td><td>17.1 mm</td><td>53.8 mm</td></tr>
+          <tr><td>P</td><td>17.9 mm</td><td>56.3 mm</td></tr>
+          <tr><td>R</td><td>18.8 mm</td><td>58.9 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Added to bag</div>
+
+  <script>
+    // ============================================================
+    // EDIT YOUR RINGS HERE
+    // ============================================================
+    const PRODUCTS = [
+      {
+        id: 'aurelia-solitaire',
+        name: 'Aurelia Solitaire',
+        category: ['Gold', 'Gemstone'],
+        material: '18k Gold Vermeil · Cubic Zirconia',
+        price: 48,
+        description: 'Fine tapered band topped with a bright 6mm bezel-set stone.',
+        ringType: 'solitaire',
+        metalColor: '#D96B43',
+        gemColor: '#F4F1EA',
+      },
+      {
+        id: 'sovereign-signet',
+        name: 'Sovereign Oval Signet',
+        category: ['Gold', 'Signet'],
+        material: '18k Gold PVD · Recycled Steel',
+        price: 42,
+        description: 'A smooth, low-profile oval signet made for stacking or solo wear.',
+        ringType: 'signet',
+        metalColor: '#C57B4A',
+        gemColor: null,
+      },
+      {
+        id: 'luna-dome',
+        name: 'Luna Dome Band',
+        category: ['Silver'],
+        material: '925 Sterling Silver',
+        price: 36,
+        description: 'Sculptural rounded band with a mirror-polished finish.',
+        ringType: 'band',
+        metalColor: '#2C4C5B',
+        gemColor: null,
+      },
+      {
+        id: 'emerald-nova',
+        name: 'Nova Emerald Cut',
+        category: ['Gold', 'Gemstone'],
+        material: '18k Gold Vermeil · Deep Teal Stone',
+        price: 54,
+        description: 'Deep teal emerald-cut centrepiece framed by crisp claws.',
+        ringType: 'solitaire',
+        metalColor: '#C89B54',
+        gemColor: '#2C4C5B',
+      },
+      {
+        id: 'crest-silver-signet',
+        name: 'Northstar Silver Signet',
+        category: ['Silver', 'Signet'],
+        material: '925 Sterling Silver',
+        price: 45,
+        description: 'Brushed flat-top signet engraved with a minimal four-point star.',
+        ringType: 'signet',
+        metalColor: '#5B7480',
+        gemColor: null,
+      },
+      {
+        id: 'celeste-twist',
+        name: 'Celeste Rope Band',
+        category: ['Gold'],
+        material: '18k Gold PVD · Water-Resistant',
+        price: 28,
+        description: 'Delicate braided band designed to pair effortlessly with any ring.',
+        ringType: 'band',
+        metalColor: '#D96B43',
+        gemColor: null,
+      },
+    ];
+
+    const UK_SIZES = ['J', 'L', 'N', 'P', 'R'];
+    let activeFilter = 'All';
+    let cart = JSON.parse(localStorage.getItem('rg_jewlers_cart') || '[]');
+    const selectedSizes = {};
+
+    PRODUCTS.forEach((p) => { selectedSizes[p.id] = 'N'; });
+
+    function getRingSVG(product) {
+      const { metalColor, gemColor, ringType } = product;
+      const gemMarkup =
+        ringType === 'solitaire'
+          ? `<polygon points="100,48 118,64 111,84 89,84 82,64" fill="${gemColor}" stroke="#2C4C5B" stroke-opacity="0.4" stroke-width="1.5"/>`
+          : ringType === 'signet'
+          ? `<ellipse cx="100" cy="76" rx="28" ry="13" fill="${metalColor}" stroke="#F4F1EA" stroke-width="1.5"/>`
+          : '';
+
+      return `
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="100" cy="118" rx="58" ry="40" stroke="${metalColor}" stroke-width="${ringType === 'band' ? '14' : '11'}"/>
+          ${gemMarkup}
+        </svg>
+      `;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      const filtered = activeFilter === 'All'
+        ? PRODUCTS
+        : PRODUCTS.filter((p) => p.category.includes(activeFilter));
+
+      grid.innerHTML = filtered.map((product) => `
+        <article class="product-card">
+          <div class="product-image">
+            ${getRingSVG(product)}
+            <span class="product-badge">${product.category[0]}</span>
+          </div>
+          <div class="product-top-row">
+            <h3 class="product-name">${product.name}</h3>
+            <span class="product-price">£${product.price.toFixed(2)}</span>
+          </div>
+          <p class="product-material">${product.material}</p>
+          <p class="product-desc">${product.description}</p>
+          <div class="size-row">
+            <span class="size-label">UK Size</span>
+            <div class="size-options">
+              ${UK_SIZES.map((size) => `
+                <button
+                  class="size-btn ${selectedSizes[product.id] === size ? 'selected' : ''}"
+                  onclick="selectSize('${product.id}', '${size}')"
+                >${size}</button>
+              `).join('')}
+            </div>
+          </div>
+          <button class="add-to-bag-btn" onclick="addToCart('${product.id}')">Add to Bag</button>
+        </article>
+      `).join('');
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      renderProducts();
+    }
+
+    function selectSize(id, size) {
+      selectedSizes[id] = size;
+      renderProducts();
+    }
+
+    function addToCart(id) {
+      const product = PRODUCTS.find((p) => p.id === id);
+      const size = selectedSizes[id];
+      const existing = cart.find((item) => item.id === id && item.size === size);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: product.id, name: product.name, price: product.price, size, qty: 1 });
+      saveAndRenderCart();
+      showToast(`${product.name} (Size ${size}) added`);
+    }
+
+    function updateQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      saveAndRenderCart();
+    }
+
+    function saveAndRenderCart() {
+      localStorage.setItem('rg_jewlers_cart', JSON.stringify(cart));
+      const count = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      document.getElementById('cart-count').textContent = count;
+      document.getElementById('cart-subtotal').textContent = `£${subtotal.toFixed(2)}`;
+      document.getElementById('checkout-btn').disabled = cart.length === 0;
+
+      const itemsEl = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<p style="text-align:center; color:var(--muted-text); padding: 40px 0;">Your bag is empty.</p>`;
+        return;
+      }
+      itemsEl.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <div>
+            <p class="serif" style="font-size: 20px;">${item.name}</p>
+            <p style="font-size: 12px; color: var(--muted-text);">UK Size ${item.size} · £${item.price.toFixed(2)}</p>
+          </div>
+          <div class="qty-controls">
+            <button onclick="updateQty(${idx}, -1)">−</button>
+            <span style="padding: 0 6px; font-size: 12px;">${item.qty}</span>
+            <button onclick="updateQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCart(open) {
+      document.getElementById('cart-backdrop').classList.toggle('open', open);
+      document.getElementById('cart-drawer').classList.toggle('open', open);
+    }
+
+    function openCheckoutModal() {
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const lines = [
+        'RG JEWLERS (READING, BERKSHIRE) — ORDER SUMMARY',
+        '-----------------------------------------------',
+        ...cart.map((item) => `${item.qty}x ${item.name} (UK Size ${item.size}) — £${(item.price * item.qty).toFixed(2)}`),
+        '-----------------------------------------------',
+        `Subtotal: £${subtotal.toFixed(2)}`,
+      ];
+      document.getElementById('order-summary-text').value = lines.join('\n');
+      document.getElementById('checkout-modal').classList.add('open');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.remove('open');
+    }
+
+    function copyOrderSummary() {
+      navigator.clipboard.writeText(document.getElementById('order-summary-text').value).then(() => {
+        const btn = document.getElementById('copy-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = 'Copy to Clipboard'), 2000);
+      });
+    }
+
+    function openSizeGuide() {
+      document.getElementById('size-guide-modal').classList.add('open');
+    }
+
+    function closeSizeGuide() {
+      document.getElementById('size-guide-modal').classList.remove('open');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderProducts();
+    saveAndRenderCart();
+  </script>
+</body>
+</html>
