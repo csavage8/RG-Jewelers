@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RG Jewlers — Reading, Berkshire</title>
 
-  <!-- Google Fonts (Cinzel added for titles) -->
+  <!-- Google Fonts (Cinzel for titles) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -34,10 +34,13 @@
         <a href="#about">Our Craft</a>
       </nav>
 
-      <button class="bag-btn" onclick="toggleCart(true)">
-        <span>Bag</span>
-        <span id="cart-count" class="bag-count">0</span>
-      </button>
+      <div class="header-actions">
+        <button class="admin-link-btn" onclick="openAdminPanel()">Admin</button>
+        <button class="bag-btn" onclick="toggleCart(true)">
+          <span>Bag</span>
+          <span id="cart-count" class="bag-count">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -143,6 +146,31 @@
     </div>
   </aside>
 
+  <!-- Admin Panel Modal -->
+  <div id="admin-modal" class="modal">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow" style="margin-bottom: 4px;">Store Editor</p>
+          <h3 class="serif" style="font-size: 32px;">Admin Panel</h3>
+        </div>
+        <button onclick="closeAdminPanel()" style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;">Close</button>
+      </div>
+
+      <p class="admin-note">
+        Edits save immediately in <strong>this browser</strong> so you can preview them. To update the live GitHub site for everyone, click <strong>Copy Code</strong> and replace <code>DEFAULT_PRODUCTS</code> in <code>index.html</code>.
+      </p>
+
+      <div class="admin-toolbar">
+        <button class="btn btn-primary btn-sm" onclick="addNewProduct()">+ Add New Ring</button>
+        <button class="btn btn-outline btn-sm" onclick="copyProductsCode()">Copy Code for GitHub</button>
+        <button class="btn btn-danger" onclick="resetProducts()">Reset to Defaults</button>
+      </div>
+
+      <div id="admin-list" class="admin-list"></div>
+    </div>
+  </div>
+
   <!-- Checkout Summary Modal -->
   <div id="checkout-modal" class="modal">
     <div class="modal-box">
@@ -191,9 +219,9 @@
 
   <script>
     // ============================================================
-    // EDIT YOUR RINGS HERE
+    // DEFAULT RINGS (Paste copied code from Admin Panel here)
     // ============================================================
-    const PRODUCTS = [
+    const DEFAULT_PRODUCTS = [
       {
         id: 'aurelia-solitaire',
         name: 'Aurelia Solitaire',
@@ -263,17 +291,29 @@
     ];
 
     const UK_SIZES = ['J', 'L', 'N', 'P', 'R'];
+    let PRODUCTS = JSON.parse(localStorage.getItem('rg_jewlers_products') || 'null') || structuredClone(DEFAULT_PRODUCTS);
     let activeFilter = 'All';
     let cart = JSON.parse(localStorage.getItem('rg_jewlers_cart') || '[]');
     const selectedSizes = {};
 
-    PRODUCTS.forEach((p) => { selectedSizes[p.id] = 'N'; });
+    function ensureSizes() {
+      PRODUCTS.forEach((p) => {
+        if (!selectedSizes[p.id]) selectedSizes[p.id] = 'N';
+      });
+    }
+    ensureSizes();
+
+    function saveProducts() {
+      localStorage.setItem('rg_jewlers_products', JSON.stringify(PRODUCTS));
+      ensureSizes();
+      renderProducts();
+    }
 
     function getRingSVG(product) {
       const { metalColor, gemColor, ringType } = product;
       const gemMarkup =
         ringType === 'solitaire'
-          ? `<polygon points="100,48 118,64 111,84 89,84 82,64" fill="${gemColor}" stroke="#2C4C5B" stroke-opacity="0.4" stroke-width="1.5"/>`
+          ? `<polygon points="100,48 118,64 111,84 89,84 82,64" fill="${gemColor || '#F4F1EA'}" stroke="#2C4C5B" stroke-opacity="0.4" stroke-width="1.5"/>`
           : ringType === 'signet'
           ? `<ellipse cx="100" cy="76" rx="28" ry="13" fill="${metalColor}" stroke="#F4F1EA" stroke-width="1.5"/>`
           : '';
@@ -292,15 +332,20 @@
         ? PRODUCTS
         : PRODUCTS.filter((p) => p.category.includes(activeFilter));
 
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="color:var(--muted-text); grid-column: 1 / -1; text-align:center; padding: 40px 0;">No rings in this category yet.</p>`;
+        return;
+      }
+
       grid.innerHTML = filtered.map((product) => `
         <article class="product-card">
           <div class="product-image">
             ${getRingSVG(product)}
-            <span class="product-badge">${product.category[0]}</span>
+            <span class="product-badge">${product.category[0] || 'Ring'}</span>
           </div>
           <div class="product-top-row">
             <h3 class="product-name">${product.name}</h3>
-            <span class="product-price">£${product.price.toFixed(2)}</span>
+            <span class="product-price">£${Number(product.price).toFixed(2)}</span>
           </div>
           <p class="product-material">${product.material}</p>
           <p class="product-desc">${product.description}</p>
@@ -320,6 +365,122 @@
       `).join('');
     }
 
+    // ============================================================
+    // ADMIN PANEL FUNCTIONS
+    // ============================================================
+    function openAdminPanel() {
+      renderAdminList();
+      document.getElementById('admin-modal').classList.add('open');
+    }
+
+    function closeAdminPanel() {
+      document.getElementById('admin-modal').classList.remove('open');
+    }
+
+    function renderAdminList() {
+      const list = document.getElementById('admin-list');
+      list.innerHTML = PRODUCTS.map((p, idx) => `
+        <div class="admin-card">
+          <div class="admin-card-grid">
+            <div class="admin-field">
+              <label>Ring Name</label>
+              <input type="text" value="${p.name.replace(/"/g, '&quot;')}" oninput="updateProduct(${idx}, 'name', this.value)" />
+            </div>
+            <div class="admin-field">
+              <label>Price (£)</label>
+              <input type="number" step="0.01" min="0" value="${p.price}" oninput="updateProduct(${idx}, 'price', parseFloat(this.value) || 0)" />
+            </div>
+            <div class="admin-field">
+              <label>Style</label>
+              <select onchange="updateProduct(${idx}, 'ringType', this.value)">
+                <option value="solitaire" ${p.ringType === 'solitaire' ? 'selected' : ''}>Solitaire</option>
+                <option value="signet" ${p.ringType === 'signet' ? 'selected' : ''}>Signet</option>
+                <option value="band" ${p.ringType === 'band' ? 'selected' : ''}>Band</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-card-row-2">
+            <div class="admin-field">
+              <label>Material</label>
+              <input type="text" value="${p.material.replace(/"/g, '&quot;')}" oninput="updateProduct(${idx}, 'material', this.value)" />
+            </div>
+            <div class="admin-field">
+              <label>Categories (comma-separated)</label>
+              <input type="text" value="${p.category.join(', ')}" oninput="updateProductCategory(${idx}, this.value)" />
+            </div>
+            <div class="admin-field">
+              <label>Metal Colour</label>
+              <input type="color" value="${p.metalColor}" oninput="updateProduct(${idx}, 'metalColor', this.value)" style="height:35px; padding:2px;" />
+            </div>
+          </div>
+
+          <div class="admin-field">
+            <label>Description</label>
+            <input type="text" value="${p.description.replace(/"/g, '&quot;')}" oninput="updateProduct(${idx}, 'description', this.value)" />
+          </div>
+
+          <div class="admin-card-actions">
+            <button class="btn-danger" onclick="deleteProduct(${idx})">Delete Ring</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateProduct(idx, field, value) {
+      PRODUCTS[idx][field] = value;
+      saveProducts();
+    }
+
+    function updateProductCategory(idx, value) {
+      PRODUCTS[idx].category = value.split(',').map((s) => s.trim()).filter(Boolean);
+      saveProducts();
+    }
+
+    function addNewProduct() {
+      const id = 'ring-' + Date.now();
+      PRODUCTS.unshift({
+        id,
+        name: 'New Ring',
+        category: ['Gold'],
+        material: '18k Gold PVD',
+        price: 35,
+        description: 'Write a short description for your new ring.',
+        ringType: 'band',
+        metalColor: '#D96B43',
+        gemColor: '#F4F1EA',
+      });
+      saveProducts();
+      renderAdminList();
+      showToast('New ring added');
+    }
+
+    function deleteProduct(idx) {
+      PRODUCTS.splice(idx, 1);
+      saveProducts();
+      renderAdminList();
+      showToast('Ring deleted');
+    }
+
+    function resetProducts() {
+      PRODUCTS = structuredClone(DEFAULT_PRODUCTS);
+      localStorage.removeItem('rg_jewlers_products');
+      ensureSizes();
+      renderProducts();
+      renderAdminList();
+      showToast('Reset to defaults');
+    }
+
+    function copyProductsCode() {
+      const code = `const DEFAULT_PRODUCTS = ${JSON.stringify(PRODUCTS, null, 2)};`;
+      navigator.clipboard.writeText(code).then(() => {
+        showToast('Copied DEFAULT_PRODUCTS code!');
+      });
+    }
+
+    // ============================================================
+    // STORE & CART FUNCTIONS
+    // ============================================================
     function setFilter(filter) {
       activeFilter = filter;
       document.querySelectorAll('.filter-btn').forEach((btn) => {
@@ -338,7 +499,7 @@
       const size = selectedSizes[id];
       const existing = cart.find((item) => item.id === id && item.size === size);
       if (existing) existing.qty += 1;
-      else cart.push({ id: product.id, name: product.name, price: product.price, size, qty: 1 });
+      else cart.push({ id: product.id, name: product.name, price: Number(product.price), size, qty: 1 });
       saveAndRenderCart();
       showToast(`${product.name} (Size ${size}) added`);
     }
@@ -366,7 +527,7 @@
         <div class="cart-item">
           <div>
             <p class="serif" style="font-size: 20px;">${item.name}</p>
-            <p style="font-size: 12px; color: var(--muted-text);">UK Size ${item.size} · £${item.price.toFixed(2)}</p>
+            <p style="font-size: 12px; color: var(--muted-text);">UK Size ${item.size} · £${Number(item.price).toFixed(2)}</p>
           </div>
           <div class="qty-controls">
             <button onclick="updateQty(${idx}, -1)">−</button>
